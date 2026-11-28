@@ -23,7 +23,7 @@ An NVIDIA GPU is optional, but answers are much faster with one.
 
 We provide a one-click installer script that handles everything: downloading Python, installing dependencies, and creating a desktop shortcut.
 
-1. Download `install_terminai.bat` from the [Releases](https://github.com/YOUR_USERNAME/TerminAI/releases) page or copy the code below.
+1. Download `install.bat` from the [Releases](https://github.com/YOUR_USERNAME/TerminAI/releases) page or copy the code below.
 2. Right-click the file and select **Run as administrator**.
 3. Wait for the installation to finish. A shortcut named **TerminAI** will appear on your Desktop.
 
