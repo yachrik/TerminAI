@@ -1,7 +1,8 @@
-# Local AI Terminal Assistant
+# TerminAI Assistant
 
 A local AI assistant that runs on your own computer. No accounts, no subscriptions, no cloud.
 Models are downloaded once and then work offline.
+TerminAI has only Russian verison, but soon there will be available English version
 
 ## What it does
 
@@ -23,7 +24,7 @@ An NVIDIA GPU is optional, but answers are much faster with one.
 
 We provide a one-click installer script that handles everything: downloading Python, installing dependencies, and creating a desktop shortcut.
 
-1. Download `install.bat` from the [Releases](https://github.com/YOUR_USERNAME/TerminAI/releases) page or copy the code below.
+1. Download `install.bat` from the [Releases](https://github.com/yachrik/TerminAI/releases) page or copy the code below.
 2. Right-click the file and select **Run as administrator**.
 3. Wait for the installation to finish. A shortcut named **TerminAI** will appear on your Desktop.
 
@@ -95,12 +96,115 @@ exit /b
 
 ---
 
-## macOS Installation
+## macOS / Linux Installer (Recommended)
 
-On macOS, install the **install.sh
+We provide a one-click shell script that handles everything: checking for Python, creating a virtual environment, installing dependencies, and setting up a quick-launch alias.
 
-That is the whole installation. On the first launch the program installs the libraries it
-needs by itself. There is no requirements file to run and nothing to configure.
+1. Open your Terminal.
+2. Copy and paste the following command, then press Enter:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/yachrik/TerminAI/main/installers/install.sh | bash
+```
+
+3. Once finished, **restart your terminal** (close and open it again).
+4. Type `terminai` to start chatting.
+
+<details>
+<summary>Click to view installer source code</summary>
+
+```bash
+#!/bin/bash
+
+
+GREEN='\033[0;32m'
+RED='\033[0;31m'
+YELLOW='\033[1;33m'
+NC='\033[0m' # No Color
+
+INSTALL_DIR="$HOME/TerminAI"
+REPO_RAW_URL="https://raw.githubusercontent.com/yachrik/TerminAI/main/assistant.py"
+
+echo -e "${GREEN}Installing TerminAI...${NC}"
+echo -e "Target directory: ${INSTALL_DIR}"
+echo ""
+
+
+mkdir -p "$INSTALL_DIR"
+
+
+if command -v python3 &> /dev/null; then
+    echo -e "${GREEN}[1/5] Python3 found.${NC}"
+else
+    echo -e "${RED}[1/5] Python3 not found. Attempting to install via system package manager...${NC}"
+    
+    if [[ "$OSTYPE" == "darwin"* ]]; then
+        # macOS
+        if ! command -v brew &> /dev/null; then
+            echo -e "${RED}Homebrew not found. Please install Homebrew first: https://brew.sh/${NC}"
+            exit 1
+        fi
+        brew install python
+    elif [[ "$OSTYPE" == "linux-gnu"* ]]; then
+        # Linux (Ubuntu/Debian example)
+        sudo apt update && sudo apt install -y python3 python3-pip python3-venv
+    else
+        echo "Unsupported OS. Please install Python3 manually."
+        exit 1
+    fi
+fi
+
+
+echo -e "${GREEN}[2/5] Creating virtual environment...${NC}"
+cd "$INSTALL_DIR"
+python3 -m venv venv
+
+
+source venv/bin/activate
+
+
+echo -e "${GREEN}[3/5] Installing dependencies (this may take a few minutes)...${NC}"
+pip install --upgrade pip
+pip install llama-cpp-python huggingface_hub textual
+
+
+echo -e "${GREEN}[4/5] Downloading assistant.py...${NC}"
+curl -L -o assistant.py "$REPO_RAW_URL"
+
+
+echo -e "${GREEN}[5/5] Setting up quick launch alias...${NC}"
+SHELL_RC=""
+if [[ "$SHELL" == *"zsh"* ]]; then
+    SHELL_RC="$HOME/.zshrc"
+elif [[ "$SHELL" == *"bash"* ]]; then
+    SHELL_RC="$HOME/.bashrc"
+else
+    SHELL_RC="$HOME/.profile"
+fi
+
+
+if grep -Fxq "alias terminai='cd $INSTALL_DIR && source venv/bin/activate && python assistant.py'" "$SHELL_RC"; then
+    echo "Alias 'terminai' already exists in $SHELL_RC."
+else
+    echo "alias terminai='cd $INSTALL_DIR && source venv/bin/activate && python assistant.py'" >> "$SHELL_RC"
+    echo "Added alias 'terminai' to $SHELL_RC"
+fi
+
+echo ""
+echo -e "${GREEN}========================================${NC}"
+echo -e "${GREEN}  Installation Complete!${NC}"
+echo -e "${GREEN}========================================${NC}"
+echo ""
+echo "To start TerminAI, open a NEW terminal window and type:"
+echo -e "  ${YELLOW}terminai${NC}"
+echo ""
+echo "Or run directly now:"
+echo -e "  cd $INSTALL_DIR && source venv/bin/activate && python assistant.py"
+echo ""
+```
+</details>
+
+**Warning!** If you are using Linux distribution not with apt, make sure that you will have to place for example "sudo pacman -Syu" instead of "sudo apt update && sudo apt upgrade"
 
 ## First launch
 
