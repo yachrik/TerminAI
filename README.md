@@ -19,11 +19,85 @@ An NVIDIA GPU is optional, but answers are much faster with one.
 
 ## Install
 
-```bash
-git clone https://github.com/YOUR_USERNAME/local-ai-assistant.git
-cd local-ai-assistant
-python assistant.py
+## Windows Installer (Recommended)
+
+We provide a one-click installer script that handles everything: downloading Python, installing dependencies, and creating a desktop shortcut.
+
+1. Download `install_terminai.bat` from the [Releases](https://github.com/YOUR_USERNAME/TerminAI/releases) page or copy the code below.
+2. Right-click the file and select **Run as administrator**.
+3. Wait for the installation to finish. A shortcut named **TerminAI** will appear on your Desktop.
+
+<details>
+<summary>Click to view installer source code</summary>
+
+```batch
+@echo off
+title TerminAI Installer
+color 0A
+
+:: Check for admin privileges
+net session >nul 2>&1
+if %errorLevel% neq 0 (
+    echo Requesting administrative privileges...
+    powershell -Command "Start-Process '%~f0' -Verb RunAs"
+    exit /b
+)
+
+:: Set paths
+set INSTALL_DIR=%LOCALAPPDATA%\TerminAI
+set PYTHON_URL=https://www.python.org/ftp/python/3.11.9/python-3.11.9-amd64.exe
+
+echo Installing TerminAI to %INSTALL_DIR%...
+mkdir "%INSTALL_DIR%" 2>nul
+
+:: Download and Install Python if not present
+where python >nul 2>&1
+if %errorLevel% neq 0 (
+    echo Python not found. Downloading...
+    curl -L -o "%TEMP%\python_installer.exe" %PYTHON_URL%
+    echo Installing Python silently...
+    start /wait "" "%TEMP%\python_installer.exe" /quiet InstallAllUsers=0 PrependPath=1 Include_test=0
+    del "%TEMP%\python_installer.exe"
+) else (
+    echo Python already installed.
+)
+
+:: Refresh PATH
+refreshenv >nul 2>&1 || set PATH=%PATH%;%LOCALAPPDATA%\Programs\Python\Python311;%LOCALAPPDATA%\Programs\Python\Python311\Scripts
+
+:: Create Virtual Environment
+echo Creating virtual environment...
+python -m venv "%INSTALL_DIR%\venv"
+
+:: Activate Venv and Install Dependencies
+call "%INSTALL_DIR%\venv\Scripts\activate.bat"
+echo Installing libraries (this may take a few minutes)...
+pip install --upgrade pip
+pip install llama-cpp-python huggingface_hub textual
+
+:: Copy Assistant Script
+echo Downloading assistant.py...
+curl -L -o "%INSTALL_DIR%\assistant.py" https://raw.githubusercontent.com/YOUR_USERNAME/TerminAI/main/assistant.py
+
+:: Create Shortcut
+echo Creating Desktop Shortcut...
+powershell -command "$ws = New-Object -ComObject WScript.Shell; $sc = $ws.CreateShortcut('%USERPROFILE%\Desktop\TerminAI.lnk'); $sc.TargetPath = '%INSTALL_DIR%\venv\Scripts\pythonw.exe'; $sc.Arguments = '\"%INSTALL_DIR%\assistant.py\"'; $sc.WorkingDirectory = '%INSTALL_DIR%'; $sc.IconLocation = 'shell32.dll,15'; $sc.Save()"
+
+echo.
+echo ========================================
+echo   TerminAI Installed Successfully!
+echo   Look for the shortcut on your Desktop.
+echo ========================================
+pause
+exit /b
 ```
+</details>
+
+---
+
+## macOS Installation
+
+On macOS, install the **install.sh
 
 That is the whole installation. On the first launch the program installs the libraries it
 needs by itself. There is no requirements file to run and nothing to configure.
