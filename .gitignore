@@ -221,3 +221,26 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Cache of models
+D:/hf/
+hf/
+*.gguf
+*.bin
+*.safetensors
+*.pt
+*.pth
+
+# Local user data
+ai_projects/
+ai_skills/
+hf_token.txt
+
+# IDE
+.vscode/
+.idea/
+
+# System
+.DS_Store
+Thumbs.db
+desktop.ini
